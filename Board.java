@@ -19,28 +19,63 @@ public class Board {
 
     // Creates a ROWS x COLS board filled with EMPTY. (Written by Virakboth)
     public static char[][] createBoard() {
-        throw new UnsupportedOperationException("TODO (Virakboth): createBoard");
+        char[][] board = new char[ROWS][COLS];
+        for(int i = 0; i<ROWS; i++){
+            for(int j = 0; j<COLS; j++){
+                board[i][j] = EMPTY;
+            }
+        }
+        return board;
     }
 
     // Prints the board with column numbers 1-7 on top. (Written by Virakboth)
     public static void printBoard(char[][] b) {
-        throw new UnsupportedOperationException("TODO (Virakboth): printBoard");
+        for(int i = 1; i<=7; i++){
+            System.out.print(" " + i + " ");
+        }
+        System.out.println();
+        for(int i = 0; i<ROWS; i++){
+            for(int j = 0; j<COLS; j++){
+                System.out.print("[" + b[i][j] + "]");
+            }
+            System.out.println();
+        }
     }
 
     // Drops disc p into column col at the lowest empty row and returns that
     // row, or -1 if the column is full. (Written by Virakboth)
     public static int dropDisc(char[][] b, int col, char p) {
-        throw new UnsupportedOperationException("TODO (Virakboth): dropDisc");
+        int j = col - 1;
+        for(int i = ROWS-1; i>=0; i--){
+            if(b[i][j] == EMPTY){
+                b[i][j] = p;
+                return i+1;
+            }
+        }
+        return -1;
     }
 
     // True if column col has no empty cell left. (Written by Virakboth)
     public static boolean isColumnFull(char[][] b, int col) {
-        throw new UnsupportedOperationException("TODO (Virakboth): isColumnFull");
+        int j = col - 1;
+        for(int i = ROWS-1; i>=0; i--){
+            if(b[i][j] == EMPTY){
+                return false;
+            }
+        }
+        return true;
     }
 
     // True if every column is full. (Written by Virakboth)
     public static boolean isBoardFull(char[][] b) {
-        throw new UnsupportedOperationException("TODO (Virakboth): isBoardFull");
+        for(int i = 0; i<ROWS; i++){
+            for(int j = 0; j<COLS; j++){
+                if(b[i][j] == EMPTY){
+                return false;
+                }
+            }
+        }
+        return true;
     }
 
     // ===================================================================
@@ -72,8 +107,6 @@ public class Board {
     // into column 4. Run with:  java Board   (Written by Virakboth)
     // ===================================================================
     public static void main(String[] args) {
-        char[][] b = createBoard();
-        dropDisc(b, 3, P1);   // column 4 is index 3 inside the code
-        printBoard(b);
+
     }
 }
