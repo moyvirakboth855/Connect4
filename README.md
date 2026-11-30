@@ -3,21 +3,31 @@
 A two-player Connect Four game that runs entirely in the console, with a computer opponent.
 Built as our "Build Something Real" group project (25% of the final grade).
 
-**Source file:** `ConnectFour.java`
+## Team and Files
 
-## Team
+The code is split into **3 files**. Each file only holds `static` methods, so there are no objects to create.
 
-| Member    | Role                                 |
-|-----------|--------------------------------------|
-| Virakboth | Board and display                    |
-| Pitou     | Input validation and main game loop  |
-| Mongkul   | Win and draw detection               |
-| Phat      | Computer opponent                    |
+| File | Purpose | Who works on it |
+|------|---------|-----------------|
+| `Board.java` | The board, the display, and the rules (win/draw) | Virakboth (top half) and Mongkul (bottom half) |
+| `Computer.java` | The computer opponent | Phat |
+| `ConnectFour.java` | Menu, input, and the game loop (**run this file**) | Pitou |
+
+| Member | File | Functions to write |
+|--------|------|--------------------|
+| Virakboth | `Board.java` | `createBoard`, `printBoard`, `dropDisc`, `isColumnFull`, `isBoardFull` |
+| Pitou | `ConnectFour.java` | `readMode`, `readColumn`, `chooseColumn`, `playGame`, `main` |
+| Mongkul | `Board.java` | `run`, `checkWin`, `isDraw` |
+| Phat | `Computer.java` | `findWinningColumn`, `randomLegalColumn`, `computerMove` |
+
+Virakboth and Mongkul share `Board.java`: each stays inside the section marked with their name so nobody edits the same lines.
 
 ## How to Run
 
+Put all three files in the same folder, then:
+
 ```bash
-javac ConnectFour.java
+javac *.java
 java ConnectFour
 ```
 
@@ -36,35 +46,36 @@ Invalid input (letters, empty line, numbers outside 1-7, a full column) is rejec
 ## Project Rules We Follow
 
 - Console only (`System.out` and `Scanner`).
-- Chapters 1-8 only: no classes of our own, no files, no libraries beyond `java.util.Scanner`, `java.util.Arrays` and `Math`.
-- Methods, not one giant `main`.
-- At least one 2D array used for something real: `char[][] board` (6 rows x 7 columns).
+- Chapters 1-8 only: no files, no libraries beyond `java.util.Scanner`, `java.util.Arrays` and `Math`.
+- Methods, not one giant `main`: any method that does not fit on one screen is split in two (for example `chooseColumn` is split out of `playGame`).
+- At least one 2D array used for something real: `char[][]` board (6 rows x 7 columns).
 - Nothing the user types may crash the program.
 - Every method has a comment saying what it does and **which member wrote it**.
 - Every member must be able to explain any line of the program in the demo.
 
-## Shared Code (everyone uses this)
+## Shared Agreements
+
+Other files use these constants as `Board.ROWS`, `Board.COLS`, `Board.EMPTY`, `Board.P1`, `Board.P2` and call board methods as `Board.dropDisc(...)`, `Board.checkWin(...)`, and so on. The computer is called as `Computer.computerMove(...)`.
 
 ```java
-import java.util.Scanner;
-
-public class ConnectFour {
-
     static final int ROWS = 6;
     static final int COLS = 7;
     static final char EMPTY = '.';
     static final char P1 = 'X';
     static final char P2 = 'O';   // Player 2 or the computer
-
     // (0,1) across, (1,0) down, (1,1) diagonal, (1,-1) other diagonal
     static final int[][] DIRS = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
 ```
 
-Agreements: empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`. Columns shown to players are **1-7**, inside the code they are **0-6**.
+- Empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`.
+- Columns shown to players are **1-7**, inside the code they are **0-6**.
+- Change a method name or parameters only after telling the whole group.
 
 ---
 
 ## Virakboth: Board and Display
+
+**File:** `Board.java` (top section, "VIRAKBOTH: board and display")
 
 | Method | Purpose |
 |--------|---------|
@@ -100,7 +111,7 @@ Agreements: empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`
     }
 
     // Drops a disc to the lowest empty row of the column and returns that row.
-    // (Written by Virakboth)
+    // Returns -1 if the column is full. (Written by Virakboth)
     public static int dropDisc(char[][] b, int col, char p) {
         for (int r = ROWS - 1; r >= 0; r--) {
             if (b[r][col] == EMPTY) {
@@ -108,7 +119,7 @@ Agreements: empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`
                 return r;
             }
         }
-        return -1; // column was full
+        return -1;
     }
 
     // True if the top cell of the column is already taken. (Written by Virakboth)
@@ -131,10 +142,13 @@ Agreements: empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`
 
 ## Pitou: Input and Main Game Loop
 
+**File:** `ConnectFour.java` (the whole file, add `import java.util.Scanner;` at the top)
+
 | Method | Purpose |
 |--------|---------|
 | `int readMode(Scanner sc)` | Menu: 1 = two players, 2 = vs computer |
 | `int readColumn(Scanner sc, char[][] b, char p)` | Ask for a column; reject empty lines, letters, values outside 1-7, and full columns; return a 0-based column |
+| `int chooseColumn(Scanner sc, char[][] b, char current, int mode)` | Ask the human, or let the computer choose in mode 2 |
 | `void playGame(Scanner sc, int mode)` | Turn loop, move counter, gap between turns, announce result |
 | `void main(String[] args)` | Start the program |
 
@@ -169,7 +183,7 @@ Agreements: empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`
                 continue;
             }
             int col = line.charAt(0) - '1';
-            if (isColumnFull(b, col)) {
+            if (Board.isColumnFull(b, col)) {
                 System.out.println("That column is full. Pick another one.");
                 continue;
             }
@@ -177,40 +191,44 @@ Agreements: empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`
         }
     }
 
+    // Returns the column for the current turn: the computer decides in mode 2
+    // when it is O's turn, otherwise the human is asked. (Written by Pitou)
+    public static int chooseColumn(Scanner sc, char[][] b, char current, int mode) {
+        if (mode == 2 && current == Board.P2) {
+            int col = Computer.computerMove(b, Board.P2, Board.P1);
+            System.out.println("Computer plays column " + (col + 1));
+            return col;
+        }
+        return readColumn(sc, b, current);
+    }
+
     // Runs one full game: turns, move counter, win/draw announcement.
     // mode 1 = two players, mode 2 = player X vs computer O. (Written by Pitou)
     public static void playGame(Scanner sc, int mode) {
-        char[][] board = createBoard();
-        char current = P1;
+        char[][] board = Board.createBoard();
+        char current = Board.P1;
         int moves = 0;
 
         while (true) {
-            printBoard(board);
+            Board.printBoard(board);
             System.out.println("Move " + (moves + 1));
 
-            int col;
-            if (mode == 2 && current == P2) {
-                col = computerMove(board, P2, P1);
-                System.out.println("Computer plays column " + (col + 1));
-            } else {
-                col = readColumn(sc, board, current);
-            }
-
-            dropDisc(board, col, current);
+            int col = chooseColumn(sc, board, current, mode);
+            Board.dropDisc(board, col, current);
             moves++;
 
-            if (checkWin(board, current)) {
-                printBoard(board);
+            if (Board.checkWin(board, current)) {
+                Board.printBoard(board);
                 System.out.println("Player " + current + " wins in " + moves + " moves!");
                 return;
             }
-            if (isDraw(board)) {
-                printBoard(board);
+            if (Board.isDraw(board)) {
+                Board.printBoard(board);
                 System.out.println("It's a draw!");
                 return;
             }
 
-            current = (current == P1) ? P2 : P1;
+            current = (current == Board.P1) ? Board.P2 : Board.P1;
             System.out.println("\n------------------------------");
         }
     }
@@ -228,6 +246,8 @@ Agreements: empty cell is `'.'`, Player 1 is `'X'`, Player 2 / Computer is `'O'`
 ---
 
 ## Mongkul: Win and Draw Detection
+
+**File:** `Board.java` (bottom section, "MONGKUL: win and draw detection")
 
 | Method | Purpose |
 |--------|---------|
@@ -277,6 +297,8 @@ One `run` method called with the four direction pairs in `DIRS`, not four copied
 
 ## Phat: Computer Opponent
 
+**File:** `Computer.java` (the whole file)
+
 | Method | Purpose |
 |--------|---------|
 | `int findWinningColumn(char[][] b, char p)` | Return the column where `p` would win, or -1 |
@@ -289,11 +311,11 @@ Computer priority: **1)** take a winning move, **2)** block the human's winning 
     // Returns a column where player p would win by dropping a disc, or -1.
     // Drops a test disc, checks for a win, then removes it again. (Written by Phat)
     public static int findWinningColumn(char[][] b, char p) {
-        for (int c = 0; c < COLS; c++) {
-            if (!isColumnFull(b, c)) {
-                int row = dropDisc(b, c, p);
-                boolean wins = checkWin(b, p);
-                b[row][c] = EMPTY; // undo the test disc
+        for (int c = 0; c < Board.COLS; c++) {
+            if (!Board.isColumnFull(b, c)) {
+                int row = Board.dropDisc(b, c, p);
+                boolean wins = Board.checkWin(b, p);
+                b[row][c] = Board.EMPTY; // undo the test disc
                 if (wins) {
                     return c;
                 }
@@ -307,8 +329,8 @@ Computer priority: **1)** take a winning move, **2)** block the human's winning 
     public static int randomLegalColumn(char[][] b) {
         int c;
         do {
-            c = (int) (Math.random() * COLS);
-        } while (isColumnFull(b, c));
+            c = (int) (Math.random() * Board.COLS);
+        } while (Board.isColumnFull(b, c));
         return c;
     }
 
@@ -325,16 +347,15 @@ Computer priority: **1)** take a winning move, **2)** block the human's winning 
         }
         return randomLegalColumn(b);
     }
-}
 ```
 
 ---
 
 ## Bonus Features (only after Core and Good work)
 
-| Feature | Owner |
-|---------|-------|
-| Undo the last move | Virakboth |
-| Best of five with scoreboard array | Phat |
-| Custom board size and win length | Mongkul |
-| Polish and demo script | Pitou |
+| Feature | Owner | File |
+|---------|-------|------|
+| Undo the last move | Virakboth | `Board.java` and `ConnectFour.java` |
+| Best of five with scoreboard array | Phat | `ConnectFour.java` |
+| Custom board size and win length | Mongkul | `Board.java` |
+| Polish and demo script | Pitou | `ConnectFour.java` |
