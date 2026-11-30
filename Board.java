@@ -82,25 +82,44 @@ public class Board {
     // MONGKUL: win and draw detection
     // ===================================================================
 
-    // Counts consecutive discs of p from (r,c) in direction (dr,dc).
-    // One method for all four directions. See README "Watch Out". (Written by Mongkul)
     public static int run(char[][] b, int r, int c, int dr, int dc, char p) {
-        throw new UnsupportedOperationException("TODO (Mongkul): run");
+        int count = 0;
+        while (r >= 0 && r < b.length && c >= 0 && c < b[0].length && b[r][c] == p) {
+            count++;
+            r += dr;
+            c += dc;
+        }
+        return count;
     }
 
-    // True if p has four in a row anywhere: every cell, all four directions,
-    // run(...) >= 4. Put this DIRS line inside checkWin (as in the booklet):
-    // (0,1) across, (1,0) down, (1,1) diagonal, (1,-1) other diagonal
-    // int[][] dirs = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};  (Written by Mongkul)
     public static boolean checkWin(char[][] b, char p) {
-        throw new UnsupportedOperationException("TODO (Mongkul): checkWin");
+        int[][] dirs = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+        for (int r = 0; r < b.length; r++) {
+            for (int c = 0; c < b[0].length; c++) {
+                for (int[] d : dirs) {
+                    if (run(b, r, c, d[0], d[1], p) >= 4) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
-    // True if the board is full and nobody has won. (Written by Mongkul)
     public static boolean isDraw(char[][] b) {
-        throw new UnsupportedOperationException("TODO (Mongkul): isDraw");
-    }
+        if (checkWin(b, 'X') || checkWin(b, 'O')) {
+            return false;
+        }
 
+        for (int r = 0; r < b.length; r++) {
+            for (int c = 0; c < b[0].length; c++) {
+                if (b[r][c] == '.') {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
     // ===================================================================
     // TEST: run this file on its own to test the board
     // The booklet's "Start here": print an empty board, then drop one disc
