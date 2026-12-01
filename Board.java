@@ -89,12 +89,11 @@ public class Board {
 
     // MONGKUL: win and draw detection
 
-    // How many in a row wins.
+    // How many in a row wins. (Written by Mongkul)
     static int WIN_LENGTH = 4;
 
 
-    // BONUS (Mongkul):
-    // Ask for ROWS, COLS, and WIN_LENGTH before the game starts.
+    // BONUS (Mongkul): ask for ROWS, COLS, WIN_LENGTH before the game. (Written by Mongkul)
     static void chooseBoardSize(Scanner sc) {
 
         while (true) {
@@ -102,7 +101,7 @@ public class Board {
             System.out.print("Enter number of rows (2-12): ");
             String rowsInput = sc.nextLine();
 
-            boolean rowsDigits = true;
+            boolean rowsDigits = rowsInput.length() > 0 && rowsInput.length() <= 2;
 
             for (int i = 0; i < rowsInput.length(); i++) {
                 if (!Character.isDigit(rowsInput.charAt(i))) {
@@ -127,7 +126,7 @@ public class Board {
             System.out.print("Enter number of columns (2-20): ");
             String colsInput = sc.nextLine();
 
-            boolean colsDigits = true;
+            boolean colsDigits = colsInput.length() > 0 && colsInput.length() <= 2;
 
             for (int i = 0; i < colsInput.length(); i++) {
                 if (!Character.isDigit(colsInput.charAt(i))) {
@@ -154,7 +153,7 @@ public class Board {
 
             String winInput = sc.nextLine();
 
-            boolean winDigits = true;
+            boolean winDigits = winInput.length() > 0 && winInput.length() <= 2;
 
             for (int i = 0; i < winInput.length(); i++) {
                 if (!Character.isDigit(winInput.charAt(i))) {
@@ -197,7 +196,7 @@ public class Board {
     }
 
 
-    // Counts discs of p from (r,c) in direction (dr,dc).
+    // Counts discs of p from (r,c) in direction (dr,dc). (Written by Mongkul)
     public static int run(
             char[][] b,
             int r,
@@ -225,8 +224,7 @@ public class Board {
     }
 
 
-    // True if p has WIN_LENGTH in a row
-    // across, down, or diagonally.
+    // True if p has WIN_LENGTH in a row. (Written by Mongkul)
     public static boolean checkWin(char[][] b, char p) {
 
         int[][] dirs = {
@@ -261,7 +259,7 @@ public class Board {
     }
 
 
-    // True if the board is full and nobody has won.
+    // True if the board is full and nobody has won. (Written by Mongkul)
     public static boolean isDraw(char[][] b) {
 
         // If someone already won, it is not a draw.
@@ -285,7 +283,7 @@ public class Board {
     // TEST: run this file alone with  java Board
     // to prove a disc lands. (Written by Virakboth)
     public static void main(String[] args) {
-        // TODO (Virakboth): createBoard(), printBoard, dropDisc, printBoard again.
+        // (Virakboth): createBoard(), printBoard, dropDisc, printBoard again.
         char b[][] = createBoard();
         printBoard(b);
         System.out.println(dropDisc(b, 3, P1));
