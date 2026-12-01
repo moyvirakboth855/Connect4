@@ -89,58 +89,199 @@ public class Board {
 
     // MONGKUL: win and draw detection
 
-    // How many in a row wins. (Written by Mongkul)
+    // How many in a row wins.
     static int WIN_LENGTH = 4;
 
-    // BONUS (Mongkul): asks for ROWS, COLS, WIN_LENGTH before the game starts. (Written by Mongkul)
+
+    // BONUS (Mongkul):
+    // Ask for ROWS, COLS, and WIN_LENGTH before the game starts.
     static void chooseBoardSize(Scanner sc) {
-        // TODO (Mongkul): read ROWS (2-12), COLS (2-20), WIN_LENGTH (2..max(ROWS,COLS))
-        // with a while(true) + digit loop (same style as ConnectFour.readColumn).
-        // Set ROWS/COLS/WIN_LENGTH only after all three are valid.
+
+        while (true) {
+
+            System.out.print("Enter number of rows (2-12): ");
+            String rowsInput = sc.nextLine();
+
+            boolean rowsDigits = true;
+
+            for (int i = 0; i < rowsInput.length(); i++) {
+                if (!Character.isDigit(rowsInput.charAt(i))) {
+                    rowsDigits = false;
+                    break;
+                }
+            }
+
+            if (!rowsDigits || rowsInput.length() == 0) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+
+            int newRows = Integer.parseInt(rowsInput);
+
+            if (newRows < 2 || newRows > 12) {
+                System.out.println("Rows must be between 2 and 12.");
+                continue;
+            }
+
+
+            System.out.print("Enter number of columns (2-20): ");
+            String colsInput = sc.nextLine();
+
+            boolean colsDigits = true;
+
+            for (int i = 0; i < colsInput.length(); i++) {
+                if (!Character.isDigit(colsInput.charAt(i))) {
+                    colsDigits = false;
+                    break;
+                }
+            }
+
+            if (!colsDigits || colsInput.length() == 0) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+
+            int newCols = Integer.parseInt(colsInput);
+
+            if (newCols < 2 || newCols > 20) {
+                System.out.println("Columns must be between 2 and 20.");
+                continue;
+            }
+
+
+            System.out.print("Enter winning length (2-" +
+                    Math.max(newRows, newCols) + "): ");
+
+            String winInput = sc.nextLine();
+
+            boolean winDigits = true;
+
+            for (int i = 0; i < winInput.length(); i++) {
+                if (!Character.isDigit(winInput.charAt(i))) {
+                    winDigits = false;
+                    break;
+                }
+            }
+
+            if (!winDigits || winInput.length() == 0) {
+                System.out.println("Invalid input. Please enter a number.");
+                continue;
+            }
+
+            int newWinLength = Integer.parseInt(winInput);
+
+            if (newWinLength < 2 ||
+                    newWinLength > Math.max(newRows, newCols)) {
+
+                System.out.println(
+                        "Winning length must be between 2 and " +
+                        Math.max(newRows, newCols) + ".");
+
+                continue;
+            }
+
+
+            // Only change the shared values AFTER everything is valid.
+            ROWS = newRows;
+            COLS = newCols;
+            WIN_LENGTH = newWinLength;
+
+            System.out.println();
+            System.out.println("Board size set successfully!");
+            System.out.println("Rows: " + ROWS);
+            System.out.println("Columns: " + COLS);
+            System.out.println("Winning length: " + WIN_LENGTH);
+
+            return;
+        }
     }
 
-    // Counts discs of p from (r,c) in direction (dr,dc). (Written by Mongkul)
-    public static int run(char[][] b, int r, int c, int dr, int dc, char p) {
+
+    // Counts discs of p from (r,c) in direction (dr,dc).
+    public static int run(
+            char[][] b,
+            int r,
+            int c,
+            int dr,
+            int dc,
+            char p) {
+
         int count = 0;
-        while (r >= 0 && r < b.length && c >= 0 && c < b[0].length && b[r][c] == p) {
+
+        while (
+                r >= 0 &&
+                r < b.length &&
+                c >= 0 &&
+                c < b[0].length &&
+                b[r][c] == p
+        ) {
             count++;
+
             r += dr;
             c += dc;
         }
+
         return count;
     }
 
-    // True if p has WIN_LENGTH in a row across, down or diagonally. (Written by Mongkul)
+
+    // True if p has WIN_LENGTH in a row
+    // across, down, or diagonally.
     public static boolean checkWin(char[][] b, char p) {
-        int[][] dirs = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+
+        int[][] dirs = {
+                {0, 1},   // horizontal
+                {1, 0},   // vertical
+                {1, 1},   // diagonal down-right
+                {1, -1}   // diagonal down-left
+        };
+
         for (int r = 0; r < b.length; r++) {
+
             for (int c = 0; c < b[0].length; c++) {
+
                 for (int[] d : dirs) {
-                    if (run(b, r, c, d[0], d[1], p) >= WIN_LENGTH) {
+
+                    if (run(
+                            b,
+                            r,
+                            c,
+                            d[0],
+                            d[1],
+                            p
+                    ) >= WIN_LENGTH) {
+
                         return true;
                     }
                 }
             }
         }
+
         return false;
     }
 
-    // True if the board is full and nobody has won. (Written by Mongkul)
+
+    // True if the board is full and nobody has won.
     public static boolean isDraw(char[][] b) {
-        if (checkWin(b, 'X') || checkWin(b, 'O')) {
+
+        // If someone already won, it is not a draw.
+        if (checkWin(b, P1) || checkWin(b, P2)) {
             return false;
         }
 
+        // Look for an empty cell.
         for (int r = 0; r < b.length; r++) {
+
             for (int c = 0; c < b[0].length; c++) {
-                if (b[r][c] == '.') {
+
+                if (b[r][c] == EMPTY) {
                     return false;
                 }
             }
         }
+
         return true;
     }
-
     // TEST: run this file alone with  java Board
     // to prove a disc lands. (Written by Virakboth)
     public static void main(String[] args) {
