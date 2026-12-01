@@ -77,6 +77,13 @@ public class Board {
 
     // BONUS (Virakboth): remove the top disc of column col; return its row or -1 if empty. (Written by Virakboth)
     static int undoLastMove(char[][] b, int col) {
+        int j = col;
+        for(int i = 0; i<=ROWS-1; i++){
+            if(b[i][j] != EMPTY){
+                b[i][j] = EMPTY;
+                return i+1;
+            }
+        }
         return -1;
     }
 
@@ -141,6 +148,17 @@ public class Board {
         char b[][] = createBoard();
         printBoard(b);
         System.out.println(dropDisc(b, 3, P1));
+        printBoard(b);
+        System.out.println(dropDisc(b, 2, P1));
+        System.out.println(dropDisc(b, 2, P1));
+        System.out.println(dropDisc(b, 1, P1));
+        System.out.println(dropDisc(b, 3, P1));
+        printBoard(b);
+        undoLastMove(b, 2);
+        printBoard(b);
+        System.out.println(dropDisc(b, 2, P1));
+        System.out.println(dropDisc(b, 2, P1));
+        undoLastMove(b, 2);
         printBoard(b);
     }
 }
