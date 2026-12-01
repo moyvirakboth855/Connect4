@@ -5,6 +5,16 @@ Built by a group of four over six weeks. **Chapters 1–8 only.**
 
 Tiers: **CORE** (build all of it, or you cannot pass) → **GOOD** (a solid project) → **BONUS** (top marks, only after Core and Good work).
 
+## Current status (checked 2026-12-01)
+
+| Tier | Status | Evidence |
+|------|--------|----------|
+| **CORE** | ✅ Verified | `javac *.java` compiles; board prints 1–7; bad input (`abc`, blank, `0`, `8`) and full columns are rejected; discs land lowest-first; all four directions detected; full board → draw and stop. |
+| **GOOD** | ✅ Verified | Mode 2 plays the computer; order is win → block → random; move counter and a separator line between turns. |
+| **BONUS** | ⬜ Not started | Core and Good pass, so bonus work below is now open. |
+
+> Remaining CORE rule to keep true for the demo: every method needs a `(Written by ...)` comment, and every member must explain their own lines. The per-file **START HERE** headers at the top of each `.java` show who writes what.
+
 This README is the plan. Each member writes their own methods; the starting files already contain every method as a `// TODO` stub with the right name, parameters and owner comment.
 
 ## The Rules — apply to the whole project
@@ -29,6 +39,8 @@ Three files. Each holds only `static` methods, so no objects are created anywher
 
 Virakboth and Mongkul share `Board.java`. Each stays inside the section marked with their name, so nobody edits the same lines.
 
+> **Team rule — don't edit another member's file.** `ConnectFour.java` is Pitou's: for everyone else it is **suggestion-only** — leave a `// SUGGESTION (Pitou)` comment in the code and let Pitou apply it (changing his code directly confuses him). Virakboth and Mongkul each stay inside their labelled section of `Board.java`; Phat owns `Computer.java`.
+
 ## Member Tasks
 
 | Member | File | Methods to write |
@@ -39,6 +51,10 @@ Virakboth and Mongkul share `Board.java`. Each stays inside the section marked w
 | Pitou | `ConnectFour.java` | `readMode`, `readColumn`, `chooseColumn`, `playGame`, `main` |
 
 Fill in each stub body and keep the signature as written. Rename a method or change its parameters only after telling the whole group.
+
+> **Where to start in the code:** every `.java` file now opens with a `// ===== START HERE -- who edits what =====` header. That block names the methods each person owns and the section marker to write under, so each member adds code only in their own place. Every method also carries a `(Written by ...)` comment (required by CORE rule 6).
+
+> Comments in the `.java` files were simplified to one line each — same meaning, just shorter, so don't be surprised by the trimmed comments.
 
 ## How to Run — and how the files connect
 
@@ -87,28 +103,77 @@ Plain `static` variables (no `final`) — that is all Chapters 1–8 need. `DIRS
 
 ## CORE — must build all of this
 
-- [ ] 6 × 7 `char[][]` board, printed with column numbers **1–7** on top.
-- [ ] Ask the current player for a column; reject anything that is not **1–7**, and reject a column that is already full.
-- [ ] Drop a disc to the **lowest empty row** of that column.
-- [ ] Detect four in a row in **all four directions**: across, down, both diagonals.
-- [ ] Detect a full board with no winner → **draw**. Announce the result and stop.
+- [x] 6 × 7 `char[][]` board, printed with column numbers **1–7** on top.
+- [x] Ask the current player for a column; reject anything that is not **1–7**, and reject a column that is already full.
+- [x] Drop a disc to the **lowest empty row** of that column.
+- [x] Detect four in a row in **all four directions**: across, down, both diagonals.
+- [x] Detect a full board with no winner → **draw**. Announce the result and stop.
 
 **Done when:** two people can play a full game on one keyboard, and every line is explainable.
 
 ## GOOD — a solid project has these
 
-- [ ] Computer opponent you can play against alone.
-- [ ] Computer priority: **1)** take its own winning move, **2)** block the human's winning move, **3)** pick a random legal column.
-- [ ] Move counter and a clear gap between turns so the screen stays readable.
+- [x] Computer opponent you can play against alone.
+- [x] Computer priority: **1)** take its own winning move, **2)** block the human's winning move, **3)** pick a random legal column.
+- [x] Move counter and a clear gap between turns so the screen stays readable.
 
 ## BONUS — only after Core and Good work
 
-| Feature | Owner | File |
-|---------|-------|------|
-| Undo the last move | Virakboth | `Board.java` + `ConnectFour.java` |
-| Best of five, scoreboard kept in an array | Phat | `ConnectFour.java` |
-| Choose board size and win length | Mongkul | `Board.java` |
-| Polish + demo script | Pitou | `ConnectFour.java` |
+Core and Good are verified (see status above). Start these in this order — **best of five → undo → board size** — because each one builds on the last. Keep every method `static`, Chapters 1–8 only (arrays, loops, `Scanner`, `Math`).
+
+Every bonus already has an **empty stub method waiting in the code**, so each member can start immediately.
+
+| # | Feature | Owner | Function to fill in | File |
+|---|---------|-------|---------------------|------|
+| 1 | Best of five + scoreboard array | Pitou | `playMatch(Scanner sc, int mode)` and `printScore(int[] score)` | `ConnectFour.java` |
+| 2 | Undo the last move | Virakboth | `undoLastMove(char[][] b, int col)` | `Board.java` |
+| 2 | Undo — caller side | Pitou | `isUndoCommand(String line)` + call it in `playGame` | `ConnectFour.java` |
+| 3 | Choose board size and win length | Mongkul | `chooseBoardSize(Scanner sc)` + the `WIN_LENGTH` field | `Board.java` |
+
+Find them fast: read the short header at the top of each file, then look for the `// BONUS (Name):` lines.
+
+> Best-of-five is Pitou's work: `ConnectFour.java` is his file, so Phat may advise but **Pitou commits the scoreboard code**.
+
+### Bonus 1 — Best of five + scoreboard array (Pitou, `ConnectFour.java`)
+
+- Add a `static int[] score = new int[2];` (`score[0]` = X, `score[1]` = O). That is the required array.
+- Wrap the single game in a loop of **up to 5 games**: reset the board each round, play, then add 1 to the winner's slot.
+- Stop early when one side reaches 3 wins ("best of five").
+- After every game print the scoreboard, e.g. `X 2 - 1 O`, and announce the match winner.
+- Keep the move counter working per game, and total moves if you like.
+- **Your stub (already in `ConnectFour.java`):**
+  ```java
+  static void playMatch(Scanner sc, int mode) { }   // TODO (Pitou)
+  static void printScore(int[] score) { }           // TODO (Pitou)
+  ```
+- **Done when:** after a match you can see the running score and the match result, and nothing crashes between games.
+
+### Bonus 2 — Undo the last move (Virakboth + Pitou)
+
+- **Virakboth** fills the stub in `Board.java` (right after `isBoardFull`):
+  ```java
+  static int undoLastMove(char[][] b, int col) { return -1; }   // TODO (Virakboth)
+  ```
+  Set the top filled cell back to `EMPTY` and return its 1-based row, or `-1` if empty.
+- **Pitou** fills the stub in `ConnectFour.java`:
+  ```java
+  static boolean isUndoCommand(String line) { return false; }   // TODO (Pitou)
+  ```
+  Then in `playGame`: record `int lastCol`, and if `isUndoCommand(line)` is true call `Board.undoLastMove(b, lastCol)` and do **not** switch players.
+- Undo should also lower `moveCount` by one so the counter stays honest.
+- **Done when:** after a move you can undo it and the board, move counter and turn all roll back correctly.
+
+### Bonus 3 — Choose board size and win length (Mongkul, `Board.java`)
+
+- Board widths **8–9** work immediately; **10+** needs Pitou's suggestion.
+- `WIN_LENGTH = 4` and `chooseBoardSize(Scanner sc)` stubs are already in the MONGKUL section of `Board.java`.
+- `checkWin` **already uses** `>= WIN_LENGTH`, and `printBoard` **already loops to `COLS`** — so Mongkul only has to fill `chooseBoardSize` (read ROWS 2–12, COLS 2–20, WIN_LENGTH 2..max with a `while (true)` digit loop).
+- **Pitou's part (suggestion only):** `readColumn` in `ConnectFour.java` still accepts only columns 1–7. A commented `// SUGGESTION (Pitou)` block is inside that file; Pitou must apply it (use `Board.COLS` + 2-digit input) before a board wider than 9 works. Nobody else edits his file.
+- **Done when:** 8×8 with win length 5 plays correctly and 2-digit columns work (after Pitou applies the suggestion).
+
+### Bonus 4 — Polish + demo script (Pitou, `ConnectFour.java`)
+
+Optional, last. Tidy the menu text, make the turn gap consistent, and write the 5-minute demo script that says which member explains which method. No new stub needed.
 
 ## Build Order — start here
 

@@ -1,12 +1,9 @@
-// Computer.java
-// The computer opponent. Written by Phat.
-// Uses only Math.random() and the Board methods. Chapters 1-8 only.
+// Computer.java — computer opponent. Written by Phat.
+// Order: findWinningColumn → randomLegalColumn → computerMove.
 
 public class Computer {
 
-    // Returns a column where p would win immediately, or -1.
-    // Hint: drop a test disc, check Board.checkWin, then set the cell back
-    // to Board.EMPTY. (Written by Phat)
+    // Returns a column where p wins immediately, or -1. (Written by Phat)
     public static int findWinningColumn(char[][] b, char p) {
         for (int col = 0; col < Board.COLS; col++) {
             int row = Board.ROWS - 1;
@@ -28,11 +25,19 @@ public class Computer {
 
     }
 
-    // Returns a random column that is not full.
-    // Hint: Math.random() * Board.COLS, repeat while the column is full.
-    // (Written by Phat)
-
+    // Returns a random non-full column, or -1 when the board is full. (Written by Phat)
     public static int randomLegalColumn(char[][] b) {
+        // Guard: if no column is free, return -1 instead of looping forever.
+        int emptyColumns = 0;
+        for (int c = 0; c < Board.COLS; c++) {
+            if (b[0][c] == Board.EMPTY) {
+                emptyColumns++;
+            }
+        }
+        if (emptyColumns == 0) {
+            return -1;
+        }
+
         int col;
         do {
             col = (int) (Math.random() * Board.COLS);
@@ -40,8 +45,7 @@ public class Computer {
         return col;
     }
 
-    // Chooses the computer move: win, else block the human, else random.
-    // me = Board.P2, human = Board.P1. Returns a 0-based column. (Written by Phat)
+    // Computer move: win, else block, else random. (Written by Phat)
     public static int computerMove(char[][] b, char me, char human) {
         int col = findWinningColumn(b, me);
         if (col == -1) {
