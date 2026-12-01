@@ -45,7 +45,7 @@ public class Board {
     // Drops disc p into column col at the lowest empty row and returns that
     // row, or -1 if the column is full. (Written by Virakboth)
     public static int dropDisc(char[][] b, int col, char p) {
-        int j = col - 1;
+        int j = col;
         for(int i = ROWS-1; i>=0; i--){
             if(b[i][j] == EMPTY){
                 b[i][j] = p;
@@ -57,7 +57,7 @@ public class Board {
 
     // True if column col has no empty cell left. (Written by Virakboth)
     public static boolean isColumnFull(char[][] b, int col) {
-        int j = col - 1;
+        int j = col;
         for(int i = ROWS-1; i>=0; i--){
             if(b[i][j] == EMPTY){
                 return false;
