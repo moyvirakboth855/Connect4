@@ -4,7 +4,10 @@
 import java.util.Scanner;
 
 public class ConnectFour {
-    
+
+    // Signal value returned by readColumn when the player asks to undo.
+    public static final int UNDO = -2;
+
     // Asks for game mode (1 = two players, 2 = vs computer), rejects bad input. (Written by Pitou)
     public static int readMode(Scanner sc) {
         while (true) {
@@ -23,27 +26,35 @@ public class ConnectFour {
             System.out.println("Invalid input. Please enter 1 or 2.\n");
         }
     }
-    
-    // Asks player p for a column 1-7, rejects bad input and full columns. (Written by Pitou)
-    // SUGGESTION (Pitou): to support wider boards, change the checks below to use
-    //   Board.COLS and accept 2 digits (10+). Ask the group before changing.
-    //   System.out.print("Player " + p + ", choose column (1-" + Board.COLS + "): ");
-    //   ... count digits, build typed = typed*10 + (line.charAt(k)-'0'), then
-    //   col = typed - 1; reject if col < 0 || col >= Board.COLS.
+
+    // Asks player p for a column 1..COLS (or undo), rejects bad input and full columns. (Written by Pitou)
     public static int readColumn(Scanner sc, char[][] b, char p) {
         while (true) {
-            System.out.print("Player " + p + ", choose column (1-7): ");
+            System.out.print("Player " + p + ", choose column (1-" + Board.COLS + ", 0/u = undo): ");
             String line = sc.nextLine().trim();
 
-            if (line.length() == 1 && line.charAt(0) >= '1' && line.charAt(0) <= '7') {
-                int col = line.charAt(0) - '1';
-                if (Board.isColumnFull(b, col)) {
-                    System.out.println("Column " + (col + 1) + " is full. Choose another.");
+            if (isUndoCommand(line)) {
+                return UNDO;
+            }
+
+            boolean allDigits = line.length() > 0 && line.length() <= 3;
+            int typed = 0;
+            for (int k = 0; k < line.length() && allDigits; k++) {
+                char ch = line.charAt(k);
+                if (ch < '0' || ch > '9') {
+                    allDigits = false;
                 } else {
-                    return col;
+                    typed = typed * 10 + (ch - '0');
                 }
+            }
+
+            int col = typed - 1;
+            if (!allDigits || col < 0 || col >= Board.COLS) {
+                System.out.println("Invalid input. Enter a number from 1 to " + Board.COLS + ".");
+            } else if (Board.isColumnFull(b, col)) {
+                System.out.println("Column " + (col + 1) + " is full. Choose another.");
             } else {
-                System.out.println("Invalid input. Enter a number from 1 to 7.");
+                return col;
             }
         }
     }
@@ -58,11 +69,12 @@ public class ConnectFour {
         return readColumn(sc, b, current);
     }
 
-    // Runs one full game: print, choose, drop, check win/draw, switch player. (Written by Pitou)
-    public static void playGame(Scanner sc, int mode) {
+    // Runs one full game. Returns 1 if X wins, 2 if O wins, 0 for a draw. (Written by Pitou)
+    public static int playGame(Scanner sc, int mode) {
         char[][] b = Board.createBoard();
         char current = Board.P1;
         int moveCount = 0;
+        int[] history = new int[Board.ROWS * Board.COLS];   // column of every move
 
         while (true) {
             System.out.println();
@@ -71,7 +83,25 @@ public class ConnectFour {
             Board.printBoard(b);
 
             int col = chooseColumn(sc, b, current, mode);
+
+            if (col == UNDO) {
+                int toUndo = (mode == 2) ? 2 : 1;   // vs computer: undo its move and yours
+                if (moveCount < toUndo) {
+                    System.out.println("Nothing to undo.");
+                    continue;
+                }
+                for (int k = 0; k < toUndo; k++) {
+                    moveCount--;
+                    Board.undoLastMove(b, history[moveCount]);
+                }
+                if (mode == 1) {
+                    current = (current == Board.P1) ? Board.P2 : Board.P1;
+                }
+                continue;
+            }
+
             Board.dropDisc(b, col, current);
+            history[moveCount] = col;
             moveCount++;
 
             if (Board.checkWin(b, current)) {
@@ -83,7 +113,7 @@ public class ConnectFour {
                 } else {
                     System.out.println("Player " + current + " wins in " + moveCount + " moves!");
                 }
-                break;
+                return (current == Board.P1) ? 1 : 2;
             }
 
             if (Board.isDraw(b)) {
@@ -91,7 +121,7 @@ public class ConnectFour {
                 System.out.println("========================================");
                 Board.printBoard(b);
                 System.out.println("Draw! The board is full after " + moveCount + " moves.");
-                break;
+                return 0;
             }
 
             current = (current == Board.P1) ? Board.P2 : Board.P1;
@@ -100,29 +130,54 @@ public class ConnectFour {
 
     // BONUS (Pitou): best of five with a score[2] array. score[0]=X, score[1]=O. (Written by Pitou)
     static void playMatch(Scanner sc, int mode) {
+        int[] score = new int[2];
+        int game = 1;
+        while (score[0] < 3 && score[1] < 3) {
+            System.out.println("\n##### GAME " + game + " #####");
+            int result = playGame(sc, mode);
+            if (result == 1) {
+                score[0]++;
+            } else if (result == 2) {
+                score[1]++;
+            } else {
+                System.out.println("Draw: this game is replayed.");
+                continue;
+            }
+            printScore(score);
+            game++;
+        }
+        String winner = (score[0] == 3) ? "X" : "O";
+        System.out.println("\n*** " + winner + " wins the match! ***");
     }
 
     // BONUS (Pitou): print the scoreboard, e.g. "X 2 - 1 O". (Written by Pitou)
     static void printScore(int[] score) {
+        System.out.println("Score: " + Board.P1 + " " + score[0] + " - " + score[1] + " " + Board.P2);
     }
 
     // BONUS (Pitou): true if the typed text means undo ("0" or "u"). (Written by Pitou)
     static boolean isUndoCommand(String line) {
-        return false;
+        String t = line.trim();
+        return t.equals("0") || t.equalsIgnoreCase("u");
     }
 
-    // Program entry point: welcome, pick mode, play. (Written by Pitou)
+    // Program entry point: welcome, pick mode, choose size, play. (Written by Pitou)
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         System.out.println("=== CONNECT FOUR ===");
         int mode = readMode(sc);
 
-        // SUGGESTION (Pitou): to let players choose a board size:
-        // System.out.print("Choose board size? (y/n): ");
-        // if (sc.nextLine().trim().equalsIgnoreCase("y")) { Board.chooseBoardSize(sc); }
-        // Must run BEFORE playGame(sc, mode).
+        System.out.print("Choose board size? (y/n): ");
+        if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+            Board.chooseBoardSize(sc);       // must run BEFORE playGame
+        }
 
-        playGame(sc, mode);
+        System.out.print("Play best of five? (y/n): ");
+        if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+            playMatch(sc, mode);
+        } else {
+            playGame(sc, mode);
+        }
         sc.close();
     }
 }
