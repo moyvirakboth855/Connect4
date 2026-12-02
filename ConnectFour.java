@@ -27,6 +27,21 @@ public class ConnectFour {
         }
     }
 
+    // Asks a y/n question, rejects anything else. (Written by Pitou)
+    static boolean readYesNo(Scanner sc, String question) {
+        while (true) {
+            System.out.print(question + " (y/n): ");
+            String line = sc.nextLine().trim();
+            if (line.equalsIgnoreCase("y")) {
+                return true;
+            }
+            if (line.equalsIgnoreCase("n")) {
+                return false;
+            }
+            System.out.println("Invalid input. Please enter y or n.");
+        }
+    }
+
     // Asks player p for a column 1..COLS (or undo), rejects bad input and full columns. (Written by Pitou)
     public static int readColumn(Scanner sc, char[][] b, char p) {
         while (true) {
@@ -167,13 +182,11 @@ public class ConnectFour {
         System.out.println("=== CONNECT FOUR ===");
         int mode = readMode(sc);
 
-        System.out.print("Choose board size? (y/n): ");
-        if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+        if (readYesNo(sc, "Choose board size?")) {
             Board.chooseBoardSize(sc);       // must run BEFORE playGame
         }
 
-        System.out.print("Play best of five? (y/n): ");
-        if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+        if (readYesNo(sc, "Play best of five?")) {
             playMatch(sc, mode);
         } else {
             playGame(sc, mode);
