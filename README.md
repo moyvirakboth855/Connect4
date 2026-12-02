@@ -11,7 +11,7 @@ Tiers: **CORE** (build all of it, or you cannot pass) → **GOOD** (a solid proj
 |------|--------|----------|
 | **CORE** | ✅ Verified | `javac *.java` compiles; board prints 1–7; bad input (`abc`, blank, `0`, `8`) and full columns are rejected; discs land lowest-first; all four directions detected; full board → draw and stop. |
 | **GOOD** | ✅ Verified | Mode 2 plays the computer; order is win → block → random; move counter and a separator line between turns. |
-| **BONUS** | ⬜ Not started | Core and Good pass, so bonus work below is now open. |
+| **BONUS** | ✅ Verified | Core and Good pass, so bonus work below is now open. |
 
 > Remaining CORE rule to keep true for the demo: every method needs a `(Written by ...)` comment, and every member must explain their own lines. The per-file **START HERE** headers at the top of each `.java` show who writes what.
 
