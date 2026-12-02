@@ -28,9 +28,10 @@ public class Board {
 
     // Prints the board with column numbers 1..COLS on top. (Written by Virakboth)
     public static void printBoard(char[][] b) {
-        for(int i = 1; i<=COLS; i++){
-            System.out.print(" " + i + " ");
+        for (int i = 1; i <= COLS; i++) {
+            System.out.printf("%2d ", i);
         }
+
         System.out.println();
         for(int i = 0; i<ROWS; i++){
             for(int j = 0; j<COLS; j++){
@@ -288,16 +289,7 @@ public class Board {
         printBoard(b);
         System.out.println(dropDisc(b, 3, P1));
         printBoard(b);
-        System.out.println(dropDisc(b, 2, P1));
-        System.out.println(dropDisc(b, 2, P1));
-        System.out.println(dropDisc(b, 1, P1));
-        System.out.println(dropDisc(b, 3, P1));
-        printBoard(b);
-        undoLastMove(b, 2);
-        printBoard(b);
-        System.out.println(dropDisc(b, 2, P1));
-        System.out.println(dropDisc(b, 2, P1));
-        undoLastMove(b, 2);
+        undoLastMove(b, 3); //drop into 4
         printBoard(b);
     }
 }

@@ -13,7 +13,7 @@ public class ConnectFour {
         while (true) {
             System.out.println("Select game mode:");
             System.out.println("  1 - Two players");
-            System.out.println("  2 - Play vs Computer");
+            System.out.println("  2 - Play vs Bot");
             System.out.print("Enter 1 or 2: ");
 
             String line = sc.nextLine().trim();
@@ -93,7 +93,7 @@ public class ConnectFour {
 
         while (true) {
             System.out.println();
-            System.out.println("========================================");
+            System.out.println("----------------------------------------");
             System.out.println("Move #" + (moveCount + 1));
             Board.printBoard(b);
 
@@ -121,7 +121,7 @@ public class ConnectFour {
 
             if (Board.checkWin(b, current)) {
                 System.out.println();
-                System.out.println("========================================");
+                System.out.println("----------------------------------------");
                 Board.printBoard(b);
                 if (mode == 2 && current == Board.P2) {
                     System.out.println("Computer (" + Board.P2 + ") wins in " + moveCount + " moves!");
@@ -133,7 +133,7 @@ public class ConnectFour {
 
             if (Board.isDraw(b)) {
                 System.out.println();
-                System.out.println("========================================");
+                System.out.println("----------------------------------------");
                 Board.printBoard(b);
                 System.out.println("Draw! The board is full after " + moveCount + " moves.");
                 return 0;
@@ -179,7 +179,7 @@ public class ConnectFour {
     // Program entry point: welcome, pick mode, choose size, play. (Written by Pitou)
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        System.out.println("=== CONNECT FOUR ===");
+        System.out.println("--- CONNECT FOUR GAME ---");
         int mode = readMode(sc);
 
         if (readYesNo(sc, "Choose board size?")) {
